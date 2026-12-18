@@ -136,12 +136,19 @@ input.bt{border-bottom:1px solid var(--mut);border-radius:0}
 .card.legal{max-width:560px;max-height:85vh;overflow:auto;display:block}
 .card.legal p{font-size:.92rem}
 .note .lk{margin-right:1rem}
+input[type=password]{width:100%;padding:.65rem .75rem;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit;font-size:1rem}
+input[type=password]:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.fg{display:grid;gap:.7rem}
+.seg{display:flex;border:1px solid var(--ink);border-radius:99px;overflow:hidden}
+.seg button{flex:1;background:transparent;color:var(--ink);border-radius:0;padding:.55rem}
+.seg button.on{background:var(--ac);color:var(--on)}
 </style>
 </head>
 <body>
 <header class="top"><div class="in">
   <span class="brand"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-4px;margin-right:.45rem"><path d="M3 5c3-1.5 6-1.5 9 0 3-1.5 6-1.5 9 0v14c-3-1.5-6-1.5-9 0-3-1.5-6-1.5-9 0z"/><path d="M12 5v14"/></svg>Dynamique Lecture Libre</span>
-  <button id="acb">Se connecter</button>
+  <button id="acb">Connexion</button>
+  <button id="acr">Inscription</button>
 </div></header>
 <nav aria-label="Sections">
   <button class="tab" id="t-lib" aria-selected="true">Bibliothèque</button>
@@ -215,21 +222,23 @@ input.bt{border-bottom:1px solid var(--mut);border-radius:0}
 <div class="ov" id="acc" hidden>
   <div class="card" role="dialog" aria-modal="true" aria-label="Compte">
     <p class="msg" id="ah" style="margin:0"></p>
-    <form id="ain" novalidate style="display:grid;gap:.7rem">
-      <h2 style="margin:0">Créer mon compte</h2>
-      <div id="s1" style="display:grid;gap:.7rem">
-        <div><label for="an">Nom d’auteur (visible par tous)</label><input type="text" id="an" maxlength="30"></div>
-        <div><label for="ac" id="acl">Adresse e-mail</label><input type="text" id="ac" inputmode="email" autocomplete="off"></div>
-        <label class="rad" style="font-size:.85rem"><input type="checkbox" id="acg"><span>J’accepte les <button type="button" class="lk" data-legal="cgu">conditions d’utilisation</button>.</span></label>
-        <button type="submit">Recevoir l’e-mail de connexion</button>
-      </div>
-      <div id="s2" style="display:none;gap:.7rem">
-        <p class="msg" id="acode" style="margin:0"></p>
-        <div><label for="ak">Code (seulement si l’e-mail en contient un)</label><input type="text" id="ak" inputmode="numeric" maxlength="8" autocomplete="one-time-code"></div>
-        <button type="submit">Valider mon compte</button>
-      </div>
+    <div id="ain" class="fg">
+      <div class="seg"><button type="button" id="mi" class="on">Connexion</button><button type="button" id="mu">Inscription</button></div>
+      <form id="fin" novalidate class="fg">
+        <div><label for="ie">Adresse e-mail</label><input type="text" id="ie" inputmode="email" autocomplete="email"></div>
+        <div><label for="ip">Mot de passe</label><input type="password" id="ip" autocomplete="current-password"></div>
+        <button type="submit">Me connecter</button>
+        <button type="button" class="lk" id="forgot">Mot de passe oublié ?</button>
+      </form>
+      <form id="fup" novalidate class="fg" style="display:none">
+        <div><label for="un">Nom d’auteur (visible par tous)</label><input type="text" id="un" maxlength="30" autocomplete="nickname"></div>
+        <div><label for="ue">Adresse e-mail</label><input type="text" id="ue" inputmode="email" autocomplete="email"></div>
+        <div><label for="up">Mot de passe (8 caractères minimum)</label><input type="password" id="up" autocomplete="new-password"></div>
+        <label class="rad" style="font-size:.85rem"><input type="checkbox" id="ug"><span>J’accepte les <button type="button" class="lk" data-legal="cgu">conditions d’utilisation</button>.</span></label>
+        <button type="submit">Créer mon compte</button>
+      </form>
       <button type="button" class="ghost" data-close>Annuler</button>
-    </form>
+    </div>
     <div id="aout" style="display:grid;gap:.7rem">
       <h2 style="margin:0" id="aname"></h2>
       <p style="margin:0;color:var(--mut)" id="abio"></p>
@@ -292,6 +301,14 @@ input.bt{border-bottom:1px solid var(--mut);border-radius:0}
     <button type="button" data-x style="margin-top:1rem">Fermer</button>
   </div>
 </div>
+<div class="ov" id="dpw" hidden>
+  <form class="card" id="dpwf" novalidate>
+    <h2 style="margin:0">Nouveau mot de passe</h2>
+    <div><label for="np">Mot de passe (8 caractères minimum)</label><input type="password" id="np" autocomplete="new-password"></div>
+    <p class="msg" id="npm" style="margin:0"></p>
+    <button type="submit">Enregistrer</button>
+  </form>
+</div>
 <div id="menu" hidden></div>
 
 <div id="reader" class="reader" role="dialog" aria-modal="true" aria-label="Lecteur" hidden>
@@ -321,10 +338,10 @@ input.bt{border-bottom:1px solid var(--mut);border-radius:0}
   TABS.forEach(function(x){$('t-'+x).onclick=function(){show(x)}});
 
   /* ---- compte ---- */
-  function head(){$('acb').textContent=me?me.name:'Se connecter'}
-  function openAcc(hint){
+  function head(){$('acb').textContent=me?me.name:'Connexion';$('acr').style.display=me?'none':''}
+  function openAcc(hint,mode){
     $('ah').textContent=hint||'';
-    step=1;$('s1').style.display='grid';$('s2').style.display='none';$('ain').style.display=me?'none':'grid';$('aout').style.display=me?'grid':'none';
+    tab(mode||'in');$('ain').style.display=me?'none':'grid';$('aout').style.display=me?'grid':'none';
     if(me){$('aname').textContent=me.name;$('abio').textContent=me.bio||'';
       $('acount').textContent=books.filter(function(b){return b.owner===me.id}).length+' livre(s) publié(s)'}
     $('acc').hidden=false;
@@ -332,7 +349,10 @@ input.bt{border-bottom:1px solid var(--mut);border-radius:0}
   function closeAcc(){$('acc').hidden=true}
   $('acb').onclick=function(){openAcc()};
   [].forEach.call(document.querySelectorAll('[data-close]'),function(b){b.onclick=closeAcc});
-  var step=1,pendEmail='';
+  function tab(m){var up=m==='up';$('fin').style.display=up?'none':'grid';$('fup').style.display=up?'grid':'none';
+    $('mi').className=up?'':'on';$('mu').className=up?'on':''}
+  $('mi').onclick=function(){tab('in')};$('mu').onclick=function(){tab('up')};
+  $('acr').onclick=function(){openAcc('','up')};
   function setMe(u){
     if(!u){me=null;lib=[];cp=null;head();render();drawP();return}
     sb.from('profiles').select('name').eq('id',u.id).maybeSingle().then(function(r){
@@ -340,26 +360,42 @@ input.bt{border-bottom:1px solid var(--mut);border-radius:0}
       head();render();loadProjects()});
   }
   sb.auth.getSession().then(function(r){if(r.data&&r.data.session)setMe(r.data.session.user)});
-  sb.auth.onAuthStateChange(function(ev){if(ev==='SIGNED_OUT')setMe(null)});
-  $('ain').onsubmit=function(e){e.preventDefault();var h=$('ah');
-    if(step===1){
-      var n=$('an').value.trim(),c=$('ac').value.trim().toLowerCase();
-      if(!n){h.textContent='Entrez votre nom d’auteur.';return}
-      if(!$('acg').checked){h.textContent='Acceptez les conditions d’utilisation pour continuer.';return}
-      if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(c)){h.textContent='Adresse e-mail invalide.';return}
-      h.textContent='Envoi de l’e-mail…';
-      sb.auth.signInWithOtp({email:c,options:{shouldCreateUser:true,data:{name:n},emailRedirectTo:location.origin+location.pathname}}).then(function(r){
-        if(r.error){h.textContent='Envoi impossible : '+errm(r.error);return}
-        pendEmail=c;step=2;$('s1').style.display='none';$('s2').style.display='grid';h.textContent='';
-        $('acode').textContent='Un e-mail a été envoyé à '+c+'. Ouvrez-le et touchez le lien pour vous connecter. Si vous recevez un code à la place, entrez-le ci-dessous. Pensez aux courriers indésirables.'});
-    }else{
-      var k=$('ak').value.trim();
-      if(!/^\d{6,8}$/.test(k)){h.textContent='Entrez le code reçu, ou touchez le lien dans l’e-mail.';return}
-      h.textContent='Vérification…';
-      sb.auth.verifyOtp({email:pendEmail,token:k,type:'email'}).then(function(r){
-        if(r.error||!r.data||!r.data.user){h.textContent='Code incorrect ou expiré.';return}
-        step=1;$('ak').value='';closeAcc();setMe(r.data.user)});
-    }};
+  sb.auth.onAuthStateChange(function(ev){
+    if(ev==='SIGNED_OUT')setMe(null);
+    if(ev==='PASSWORD_RECOVERY'){$('npm').textContent='';$('dpw').hidden=false}
+  });
+  var RE=/^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+  function limit(er){return /rate limit/i.test(er.message||'')}
+  $('fin').onsubmit=function(e){e.preventDefault();var h=$('ah'),em=$('ie').value.trim().toLowerCase(),pw=$('ip').value;
+    if(!em||!pw){h.textContent='Entrez votre e-mail et votre mot de passe.';return}
+    h.textContent='Connexion…';
+    sb.auth.signInWithPassword({email:em,password:pw}).then(function(r){
+      if(r.error){h.textContent=/confirm/i.test(r.error.message)?'Confirmez d’abord votre adresse avec le lien reçu par e-mail.':'E-mail ou mot de passe incorrect.';return}
+      $('ip').value='';h.textContent='';closeAcc();setMe(r.data.user)})};
+  $('fup').onsubmit=function(e){e.preventDefault();var h=$('ah'),n=$('un').value.trim(),em=$('ue').value.trim().toLowerCase(),pw=$('up').value;
+    if(!n){h.textContent='Entrez votre nom d’auteur.';return}
+    if(!RE.test(em)){h.textContent='Adresse e-mail invalide.';return}
+    if(pw.length<8){h.textContent='Le mot de passe doit avoir au moins 8 caractères.';return}
+    if(!$('ug').checked){h.textContent='Acceptez les conditions d’utilisation pour continuer.';return}
+    h.textContent='Création du compte…';
+    sb.auth.signUp({email:em,password:pw,options:{data:{name:n},emailRedirectTo:location.origin+location.pathname}}).then(function(r){
+      if(r.error){h.textContent=limit(r.error)?'Trop d’e-mails envoyés pour le moment. Réessayez dans une heure.':'Inscription impossible : '+errm(r.error);return}
+      $('up').value='';
+      if(r.data.session){h.textContent='';closeAcc();setMe(r.data.user);return}
+      if(r.data.user&&r.data.user.identities&&r.data.user.identities.length===0){tab('in');$('ie').value=em;h.textContent='Cette adresse a déjà un compte. Connectez-vous, ou touchez « Mot de passe oublié ».';return}
+      tab('in');$('ie').value=em;
+      h.textContent='Un e-mail de confirmation a été envoyé à '+em+'. Touchez le lien qu’il contient, puis connectez-vous. Pensez aux courriers indésirables.'})};
+  $('forgot').onclick=function(){var h=$('ah'),em=$('ie').value.trim().toLowerCase();
+    if(!RE.test(em)){h.textContent='Entrez votre e-mail dans la case ci-dessus, puis touchez « Mot de passe oublié ».';return}
+    h.textContent='Envoi…';
+    sb.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname}).then(function(r){
+      h.textContent=r.error?(limit(r.error)?'Trop d’e-mails envoyés. Réessayez dans une heure.':'Envoi impossible : '+errm(r.error)):'Si un compte existe pour cette adresse, un e-mail de réinitialisation vient d’être envoyé.'})};
+  $('dpwf').onsubmit=function(e){e.preventDefault();var pw=$('np').value,m=$('npm');
+    if(pw.length<8){m.textContent='Au moins 8 caractères.';return}
+    m.textContent='Enregistrement…';
+    sb.auth.updateUser({password:pw}).then(function(r){
+      if(r.error){m.textContent='Impossible : '+errm(r.error);return}
+      $('np').value='';$('dpw').hidden=true;setMe(r.data.user)})};
   $('alogout').onclick=function(){sb.auth.signOut();closeAcc()};
 
   /* ---- couvertures ---- */
